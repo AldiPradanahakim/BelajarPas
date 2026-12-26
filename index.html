@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BelajarPas — Kuis Gaya Belajar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: #15172B;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F5F9FF;
+    background-image: radial-gradient(#BFDBFE 1.6px, transparent 1.6px);
+    background-size: 28px 28px;
+    background-position: 0 0;
+    animation: dotShift 9s linear infinite;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  @keyframes dotShift {
+    from { background-position: 0 0; }
+    to { background-position: 28px 28px; }
+  }
+
+  [hidden] { display: none !important; }
+
+  .page {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 28px;
+  }
+
+  .brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    color: #15172B;
+  }
+  .brand-accent { color: #1D4ED8; }
+
+  .topbar-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1D4ED8;
+    text-align: right;
+  }
+
+  .quiz-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .eyebrow {
+    margin: 0;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748B;
+  }
+
+  .step {
+    margin-top: 4px;
+    text-align: center;
+    line-height: 1;
+  }
+  .step-current {
+    font-size: clamp(2.25rem, 6vw, 3rem);
+    font-weight: 800;
+    color: #1D4ED8;
+  }
+  .step-total {
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    font-weight: 700;
+    color: #15172B;
+    margin-left: 6px;
+  }
+
+  .progress {
+    display: flex;
+    gap: 8px;
+    margin: 18px 0 0;
+  }
+  .segment {
+    flex: 1 1 0;
+    height: 8px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #BFDBFE;
+  }
+  .segment.done { background: #1D4ED8; border-color: #1D4ED8; }
+  .segment.active { background: #38BDF8; border-color: #38BDF8; }
+
+  .question {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+    line-height: 1.25;
+    font-weight: 800;
+    color: #15172B;
+    letter-spacing: -0.01em;
+  }
+
+  .hint {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1D4ED8;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 84px;
+    padding: 18px 20px;
+    background: #FFFFFF;
+    border: 2px solid #BFDBFE;
+    border-radius: 18px;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: #15172B;
+    transition: transform .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .option:hover { transform: translateX(6px); }
+  .option.is-selected {
+    background: #1D4ED8;
+    border-color: #1D4ED8;
+    color: #FFFFFF;
+  }
+  .option:focus-visible {
+    outline: 3px solid #1D4ED8;
+    outline-offset: 3px;
+  }
+
+  .badge {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+  .option.is-selected .badge {
+    background: #FFFFFF;
+    color: #1D4ED8;
+  }
+  .badge-check { display: none; }
+  .option.is-selected .badge-letter { display: none; }
+  .option.is-selected .badge-check { display: inline; font-size: 1.1rem; line-height: 1; }
+
+  .option-text { flex: 1 1 auto; font-size: 1.02rem; font-weight: 600; }
+
+  @keyframes pop {
+    0% { scale: 1; }
+    40% { scale: 1.045; }
+    100% { scale: 1; }
+  }
+  .option.pop { animation: pop 240ms ease-out; }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .btn {
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, opacity .18s ease, transform .12s ease;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 3px; }
+
+  .btn-back {
+    background: #FFFFFF;
+    color: #1D4ED8;
+    border: 2px solid #1D4ED8;
+  }
+  .btn-next {
+    background: #1D4ED8;
+    color: #FFFFFF;
+    border: 2px solid #1D4ED8;
+  }
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .placeholder {
+    text-align: center;
+    padding: 64px 0;
+    outline: none;
+  }
+  .placeholder-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    color: #15172B;
+  }
+  .placeholder-text {
+    margin: 12px 0 0;
+    color: #64748B;
+    font-weight: 500;
+  }
+
+  @media (max-width: 480px) {
+    .page { padding: 20px 16px 48px; }
+    .brand { font-size: 1.2rem; }
+    .topbar-label { font-size: 0.82rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body { animation: none; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .option:hover { transform: none; }
+    .btn:active:not(:disabled) { transform: none; }
+  }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <span class="brand">Belajar<span class="brand-accent">Pas</span></span>
+      <span class="topbar-label">Kuis Gaya Belajar</span>
+    </header>
+
+    <main>
+      <section id="quiz" class="quiz">
+        <div class="quiz-inner">
+          <p class="eyebrow">Pertanyaan</p>
+          <div class="step">
+            <span class="step-current" id="step-current">1</span>
+            <span class="step-total">/ 8</span>
+          </div>
+          <div class="progress" aria-hidden="true">
+            <span class="segment"></span>
+            <span class="segment"></span>
+            <span class="segment"></span>
+            <span class="segment"></span>
+            <span class="segment"></span>
+            <span class="segment"></span>
+            <span class="segment"></span>
+            <span class="segment"></span>
+          </div>
+          <h1 class="question" id="question"></h1>
+          <p class="hint">Pilih yang paling sering kamu lakukan.</p>
+          <div class="options" id="options" role="group" aria-labelledby="question"></div>
+          <div class="nav">
+            <button type="button" class="btn btn-back" id="back" disabled>Kembali</button>
+            <button type="button" class="btn btn-next" id="next" disabled>Lanjut</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="form-placeholder" class="placeholder" hidden tabindex="-1">
+        <h1 class="placeholder-title">Form nama &amp; email</h1>
+        <p class="placeholder-text">Bagian ini akan dikerjakan di issue #2.</p>
+      </section>
+    </main>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+
+    const QUESTIONS = [
+      {
+        q: 'Saat mempelajari hal baru, kamu paling terbantu kalau...',
+        answers: {
+          V: 'Ada gambar atau diagramnya',
+          A: 'Ada yang menjelaskan secara lisan',
+          K: 'Langsung mempraktikkannya sendiri'
+        }
+      },
+      {
+        q: 'Saat menghafal materi ujian, kamu biasanya...',
+        answers: {
+          V: 'Membuat catatan berwarna atau peta konsep',
+          A: 'Membacanya dengan suara atau mendiskusikannya',
+          K: 'Menulis ulang sambil bergerak atau memperagakannya'
+        }
+      },
+      {
+        q: 'Di kelas, kamu paling fokus ketika...',
+        answers: {
+          V: 'Guru menampilkan slide, grafik, atau bagan',
+          A: 'Guru bercerita dan berdiskusi',
+          K: 'Ada praktikum, simulasi, atau permainan'
+        }
+      },
+      {
+        q: 'Saat mencari arah ke tempat baru, kamu lebih suka...',
+        answers: {
+          V: 'Melihat peta',
+          A: 'Mendengar petunjuk dari orang lain',
+          K: 'Langsung jalan sambil mengingat rutenya'
+        }
+      },
+      {
+        q: 'Kalau mencoba aplikasi baru, kamu akan...',
+        answers: {
+          V: 'Melihat tangkapan layar atau infografis panduannya',
+          A: 'Meminta teman menjelaskannya',
+          K: 'Mengutak-atik sampai paham'
+        }
+      },
+      {
+        q: 'Hal yang paling kamu ingat dari sebuah acara adalah...',
+        answers: {
+          V: 'Wajah, warna, dan suasana yang kamu lihat',
+          A: 'Obrolan, suara, atau musiknya',
+          K: 'Kegiatan yang kamu lakukan di sana'
+        }
+      },
+      {
+        q: 'Saat menunggu atau bosan, kamu cenderung...',
+        answers: {
+          V: 'Mencoret-coret atau melihat sekeliling',
+          A: 'Bersenandung atau mengobrol',
+          K: 'Menggerakkan kaki atau memainkan benda'
+        }
+      },
+      {
+        q: 'Saat menjelaskan sesuatu ke teman, kamu biasanya...',
+        answers: {
+          V: 'Menggambar sketsa',
+          A: 'Menjelaskan panjang lewat kata-kata',
+          K: 'Memperagakan dengan tangan atau contoh langsung'
+        }
+      }
+    ];
+
+    const ROTATIONS = [
+      ['V', 'A', 'K'],
+      ['A', 'K', 'V'],
+      ['K', 'V', 'A']
+    ];
+    const LETTERS = ['A', 'B', 'C'];
+
+    const quizEl = document.getElementById('quiz');
+    const placeholderEl = document.getElementById('form-placeholder');
+    const questionEl = document.getElementById('question');
+    const stepCurrentEl = document.getElementById('step-current');
+    const segments = Array.from(document.querySelectorAll('.segment'));
+    const optionsEl = document.getElementById('options');
+    const backBtn = document.getElementById('back');
+    const nextBtn = document.getElementById('next');
+
+    const state = {
+      index: 0,
+      answers: QUESTIONS.map(() => null)
+    };
+
+    function renderQuestion() {
+      const i = state.index;
+      questionEl.textContent = QUESTIONS[i].q;
+      stepCurrentEl.textContent = String(i + 1);
+
+      segments.forEach((seg, idx) => {
+        seg.classList.toggle('done', idx < i);
+        seg.classList.toggle('active', idx === i);
+      });
+
+      optionsEl.innerHTML = '';
+      const order = ROTATIONS[i % 3];
+      const selectedStyle = state.answers[i];
+
+      order.forEach((style, pos) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option';
+        btn.dataset.style = style;
+
+        const isSelected = selectedStyle === style;
+        btn.classList.toggle('is-selected', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        const letter = document.createElement('span');
+        letter.className = 'badge-letter';
+        letter.textContent = LETTERS[pos];
+        letter.setAttribute('aria-hidden', 'true');
+        const check = document.createElement('span');
+        check.className = 'badge-check';
+        check.textContent = '✓';
+        check.setAttribute('aria-hidden', 'true');
+        badge.appendChild(letter);
+        badge.appendChild(check);
+
+        const text = document.createElement('span');
+        text.className = 'option-text';
+        text.textContent = QUESTIONS[i].answers[style];
+
+        btn.appendChild(badge);
+        btn.appendChild(text);
+
+        btn.addEventListener('click', () => selectOption(style, btn));
+        btn.addEventListener('animationend', () => btn.classList.remove('pop'));
+        btn.addEventListener('keydown', (e) => handleOptionKeydown(e, btn));
+
+        optionsEl.appendChild(btn);
+      });
+
+      backBtn.disabled = i === 0;
+      nextBtn.disabled = selectedStyle === null;
+      nextBtn.textContent = i === QUESTIONS.length - 1 ? 'Selesai' : 'Lanjut';
+    }
+
+    function selectOption(style, btn) {
+      const i = state.index;
+      state.answers[i] = style;
+
+      optionsEl.querySelectorAll('.option').forEach((opt) => {
+        const selected = opt.dataset.style === style;
+        opt.classList.toggle('is-selected', selected);
+        opt.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+
+      btn.classList.remove('pop');
+      void btn.offsetWidth;
+      btn.classList.add('pop');
+
+      nextBtn.disabled = false;
+    }
+
+    function handleOptionKeydown(e, btn) {
+      const options = Array.from(optionsEl.querySelectorAll('.option'));
+      const idx = options.indexOf(btn);
+      let target = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        target = options[(idx + 1) % options.length];
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        target = options[(idx - 1 + options.length) % options.length];
+      }
+      if (target) {
+        e.preventDefault();
+        target.focus();
+      }
+    }
+
+    function goNext() {
+      if (state.answers[state.index] === null) return;
+      if (state.index < QUESTIONS.length - 1) {
+        state.index += 1;
+        renderQuestion();
+        focusOptions();
+      } else {
+        showPlaceholder();
+      }
+    }
+
+    function goBack() {
+      if (state.index === 0) return;
+      state.index -= 1;
+      renderQuestion();
+      focusOptions();
+    }
+
+    function focusOptions() {
+      const selected = optionsEl.querySelector('.option.is-selected');
+      const first = optionsEl.querySelector('.option');
+      const target = selected || first;
+      if (target) target.focus();
+    }
+
+    function showPlaceholder() {
+      quizEl.hidden = true;
+      placeholderEl.hidden = false;
+      placeholderEl.focus();
+    }
+
+    backBtn.addEventListener('click', goBack);
+    nextBtn.addEventListener('click', goNext);
+
+    renderQuestion();
+  })();
+  </script>
+</body>
+</html>
