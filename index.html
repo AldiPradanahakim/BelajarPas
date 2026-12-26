@@ -229,21 +229,111 @@
     cursor: not-allowed;
   }
 
-  .placeholder {
-    text-align: center;
-    padding: 64px 0;
+  .result {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px 0 0;
     outline: none;
   }
-  .placeholder-title {
+  .result-greet {
     margin: 0;
-    font-size: clamp(1.5rem, 4vw, 2rem);
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #15172B;
+  }
+  .result-style {
+    margin: 6px 0 0;
+    text-align: center;
+    font-size: clamp(2.5rem, 8vw, 3.5rem);
+    line-height: 1.1;
     font-weight: 800;
     color: #15172B;
   }
-  .placeholder-text {
+  .result-desc {
     margin: 12px 0 0;
-    color: #64748B;
+    text-align: center;
+    font-size: 1.02rem;
     font-weight: 500;
+    color: #64748B;
+  }
+  .scores {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .score-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .score-label { font-size: 1rem; font-weight: 700; color: #15172B; }
+  .score-value { font-size: 0.92rem; font-weight: 600; color: #475569; }
+  .score-track {
+    height: 12px;
+    border-radius: 999px;
+    background: #DBEAFE;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width .5s ease;
+  }
+  .score-fill-V { background: #1D4ED8; }
+  .score-fill-A { background: #C2560C; }
+  .score-fill-K { background: #0F6B45; }
+  .tips-title {
+    margin: 30px 0 0;
+    text-align: left;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #15172B;
+  }
+  .tips {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+  .tips li {
+    position: relative;
+    padding: 12px 0 12px 22px;
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: #15172B;
+  }
+  .tips li + li { border-top: 1px solid #93C5FD; }
+  .tips li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 19px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1D4ED8;
+  }
+  .result-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .result-note {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #64748B;
+  }
+  .btn-outline {
+    background: #FFFFFF;
+    color: #1D4ED8;
+    border: 2px solid #1D4ED8;
   }
 
   .form {
@@ -327,6 +417,9 @@
     .page { padding: 20px 16px 48px; }
     .brand { font-size: 1.2rem; }
     .topbar-label { font-size: 0.82rem; }
+    .result-footer { flex-direction: column-reverse; align-items: stretch; }
+    .result-note { text-align: center; }
+    .btn-outline { width: 100%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -398,9 +491,42 @@
         <p class="form-note">Ini demo. Nama dan email tidak dikirim atau disimpan di server.</p>
       </section>
 
-      <section id="result-placeholder" class="placeholder" hidden tabindex="-1">
-        <h1 class="placeholder-title">Hasil</h1>
-        <p class="placeholder-text">Bagian ini akan dikerjakan di issue #3.</p>
+      <section id="result" class="result" hidden tabindex="-1">
+        <p class="result-greet" id="result-greet"></p>
+        <h1 class="result-style" id="result-style"></h1>
+        <p class="result-desc" id="result-desc"></p>
+
+        <div class="scores">
+          <div class="score-row" id="row-V">
+            <div class="score-head">
+              <span class="score-label">Visual</span>
+              <span class="score-value" id="score-V">0 dari 8</span>
+            </div>
+            <div class="score-track"><div class="score-fill score-fill-V" id="fill-V"></div></div>
+          </div>
+          <div class="score-row" id="row-A">
+            <div class="score-head">
+              <span class="score-label">Auditori</span>
+              <span class="score-value" id="score-A">0 dari 8</span>
+            </div>
+            <div class="score-track"><div class="score-fill score-fill-A" id="fill-A"></div></div>
+          </div>
+          <div class="score-row" id="row-K">
+            <div class="score-head">
+              <span class="score-label">Kinestetik</span>
+              <span class="score-value" id="score-K">0 dari 8</span>
+            </div>
+            <div class="score-track"><div class="score-fill score-fill-K" id="fill-K"></div></div>
+          </div>
+        </div>
+
+        <h2 class="tips-title">Tips buat kamu</h2>
+        <ul class="tips" id="tips"></ul>
+
+        <div class="result-footer">
+          <p class="result-note">Ini gambaran preferensi, bukan diagnosis.</p>
+          <button type="button" class="btn btn-outline" id="restart">Ulangi Kuis</button>
+        </div>
       </section>
     </main>
   </div>
@@ -482,13 +608,43 @@
     ];
     const LETTERS = ['A', 'B', 'C'];
 
+    const STYLE_ORDER = ['V', 'A', 'K'];
+    const STYLE_NAMES = { V: 'Visual', A: 'Auditori', K: 'Kinestetik' };
+    const STYLE_DESC = {
+      V: 'Kamu cenderung lebih nyaman dengan materi yang bisa dilihat bentuk dan susunannya.',
+      A: 'Kamu cenderung lebih nyaman dengan materi yang didengar dan dibicarakan.',
+      K: 'Kamu cenderung lebih nyaman belajar sambil melakukan dan mencoba.'
+    };
+    const STYLE_TIPS = {
+      V: [
+        'Ubah rangkuman jadi peta konsep.',
+        'Pakai satu warna untuk satu jenis informasi.',
+        'Gambar ulang diagram tanpa melihat catatan.'
+      ],
+      A: [
+        'Jelaskan ulang materi dengan suaramu sendiri.',
+        'Buat kelompok diskusi kecil.',
+        'Rekam rangkuman lalu dengarkan lagi.'
+      ],
+      K: [
+        'Langsung kerjakan contoh soal atau praktik.',
+        'Belajar dalam sesi pendek dengan jeda bergerak.',
+        'Pakai kartu yang bisa kamu susun ulang.'
+      ]
+    };
+
     const quizEl = document.getElementById('quiz');
     const formEl = document.getElementById('form');
     const infoForm = document.getElementById('info-form');
     const nameInput = document.getElementById('name-input');
     const emailInput = document.getElementById('email-input');
     const errorEl = document.getElementById('form-error');
-    const resultPlaceholderEl = document.getElementById('result-placeholder');
+    const resultEl = document.getElementById('result');
+    const resultGreetEl = document.getElementById('result-greet');
+    const resultStyleEl = document.getElementById('result-style');
+    const resultDescEl = document.getElementById('result-desc');
+    const tipsEl = document.getElementById('tips');
+    const restartBtn = document.getElementById('restart');
     const questionEl = document.getElementById('question');
     const stepCurrentEl = document.getElementById('step-current');
     const segments = Array.from(document.querySelectorAll('.segment'));
@@ -500,6 +656,8 @@
       index: 0,
       answers: QUESTIONS.map(() => null)
     };
+
+    let userName = '';
 
     function renderQuestion() {
       const i = state.index;
@@ -656,9 +814,8 @@
       e.preventDefault();
       if (!validateForm()) return;
       // Data hanya di memori halaman; tidak dikirim/disimpan.
-      formEl.hidden = true;
-      resultPlaceholderEl.hidden = false;
-      resultPlaceholderEl.focus();
+      userName = nameInput.value.trim();
+      showResult();
     });
 
     [nameInput, emailInput].forEach((inp) => {
@@ -669,8 +826,77 @@
       });
     });
 
+    function computeResult() {
+      const scores = { V: 0, A: 0, K: 0 };
+      const lastIndex = { V: -1, A: -1, K: -1 };
+
+      state.answers.forEach((style, idx) => {
+        if (style === 'V' || style === 'A' || style === 'K') {
+          scores[style] += 1;
+          lastIndex[style] = idx;
+        }
+      });
+
+      const max = Math.max(scores.V, scores.A, scores.K);
+      const tied = STYLE_ORDER.filter((s) => scores[s] === max);
+
+      // Aturan seri: gaya yang paling akhir dipilih (urutan pertanyaan) di antara yang seri menang.
+      let dominant = tied[0];
+      tied.forEach((s) => {
+        if (lastIndex[s] > lastIndex[dominant]) dominant = s;
+      });
+
+      return { scores, dominant };
+    }
+
+    function showResult() {
+      const { scores, dominant } = computeResult();
+
+      resultGreetEl.textContent = 'Halo, ' + userName + '. Gaya belajarmu cenderung';
+      resultStyleEl.textContent = STYLE_NAMES[dominant];
+      resultDescEl.textContent = STYLE_DESC[dominant];
+
+      STYLE_ORDER.forEach((s) => {
+        const count = scores[s];
+        document.getElementById('score-' + s).textContent = count + ' dari 8';
+        document.getElementById('fill-' + s).style.width = (count / QUESTIONS.length * 100) + '%';
+        document.getElementById('row-' + s).setAttribute(
+          'aria-label',
+          STYLE_NAMES[s] + ': ' + count + ' dari 8'
+        );
+      });
+
+      tipsEl.textContent = '';
+      STYLE_TIPS[dominant].forEach((tip) => {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        tipsEl.appendChild(li);
+      });
+
+      quizEl.hidden = true;
+      formEl.hidden = true;
+      resultEl.hidden = false;
+      resultEl.focus();
+    }
+
+    function resetAll() {
+      state.index = 0;
+      state.answers.fill(null);
+      userName = '';
+      nameInput.value = '';
+      emailInput.value = '';
+      errorEl.textContent = '';
+      clearFieldErrors();
+      formEl.hidden = true;
+      resultEl.hidden = true;
+      quizEl.hidden = false;
+      renderQuestion();
+      focusOptions();
+    }
+
     backBtn.addEventListener('click', goBack);
     nextBtn.addEventListener('click', goNext);
+    restartBtn.addEventListener('click', resetAll);
 
     renderQuestion();
   })();
