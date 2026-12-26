@@ -48,6 +48,31 @@
     padding-bottom: 28px;
   }
 
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .back-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1D4ED8;
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 2px solid #BFDBFE;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transition: background-color .18s ease, border-color .18s ease;
+  }
+  .back-link:hover { background: #EFF6FF; border-color: #1D4ED8; }
+  .back-link:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 3px; }
+
   .brand {
     font-weight: 800;
     font-size: 1.35rem;
@@ -266,7 +291,10 @@
 <body>
   <div class="page">
     <header class="topbar">
-      <span class="brand">Belajar<span class="brand-accent">Pas</span></span>
+      <div class="topbar-left">
+        <a class="back-link" href="landing.html" aria-label="Kembali ke halaman utama">← Beranda</a>
+        <span class="brand">Belajar<span class="brand-accent">Pas</span></span>
+      </div>
       <span class="topbar-label">Kuis Gaya Belajar</span>
     </header>
 
