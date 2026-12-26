@@ -246,6 +246,83 @@
     font-weight: 500;
   }
 
+  .form {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 24px 0 0;
+    text-align: center;
+  }
+  .form-icon {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 14px;
+    color: #15172B;
+  }
+  .form-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    color: #15172B;
+  }
+  .form-subtitle {
+    margin: 10px 0 26px;
+    color: #64748B;
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-bottom: 18px;
+  }
+  .field label {
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #15172B;
+  }
+  .field input {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 16px;
+    font: inherit;
+    font-weight: 500;
+    color: #15172B;
+    background: #FFFFFF;
+    border: 2px solid #BFDBFE;
+    border-radius: 14px;
+  }
+  .field input::placeholder { color: #94A3B8; }
+  .field input:focus-visible {
+    outline: 3px solid #1D4ED8;
+    outline-offset: 2px;
+    border-color: #1D4ED8;
+  }
+  .field input.input-error { border-color: #DC2626; }
+  .form-error {
+    margin: 0 0 14px;
+    min-height: 1.25em;
+    text-align: left;
+    color: #DC2626;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .form-error:empty { visibility: hidden; }
+  .btn-primary {
+    background: #1D4ED8;
+    color: #FFFFFF;
+    border: 2px solid #1D4ED8;
+  }
+  .form-submit { width: 100%; }
+  .form-note {
+    margin: 14px 0 0;
+    color: #64748B;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
   @media (max-width: 480px) {
     .page { padding: 20px 16px 48px; }
     .brand { font-size: 1.2rem; }
@@ -298,9 +375,32 @@
         </div>
       </section>
 
-      <section id="form-placeholder" class="placeholder" hidden tabindex="-1">
-        <h1 class="placeholder-title">Form nama &amp; email</h1>
-        <p class="placeholder-text">Bagian ini akan dikerjakan di issue #2.</p>
+      <section id="form" class="form" hidden>
+        <svg class="form-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="32" cy="23" r="14" />
+          <circle cx="32" cy="23" r="5" />
+          <path d="M23.5 34.5 L18 57 L32 50 L46 57 L40.5 34.5" />
+        </svg>
+        <h1 class="form-title">Hasilmu sudah siap</h1>
+        <p class="form-subtitle">Isi nama dan email dulu untuk melihatnya.</p>
+        <form id="info-form" novalidate>
+          <div class="field">
+            <label for="name-input">Nama</label>
+            <input id="name-input" name="name" type="text" placeholder="Nama panggilanmu" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email-input">Email</label>
+            <input id="email-input" name="email" type="email" placeholder="nama@contoh.com" autocomplete="email" />
+          </div>
+          <p class="form-error" id="form-error" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="btn btn-primary form-submit">Lihat Hasil</button>
+        </form>
+        <p class="form-note">Ini demo. Nama dan email tidak dikirim atau disimpan di server.</p>
+      </section>
+
+      <section id="result-placeholder" class="placeholder" hidden tabindex="-1">
+        <h1 class="placeholder-title">Hasil</h1>
+        <p class="placeholder-text">Bagian ini akan dikerjakan di issue #3.</p>
       </section>
     </main>
   </div>
@@ -383,7 +483,12 @@
     const LETTERS = ['A', 'B', 'C'];
 
     const quizEl = document.getElementById('quiz');
-    const placeholderEl = document.getElementById('form-placeholder');
+    const formEl = document.getElementById('form');
+    const infoForm = document.getElementById('info-form');
+    const nameInput = document.getElementById('name-input');
+    const emailInput = document.getElementById('email-input');
+    const errorEl = document.getElementById('form-error');
+    const resultPlaceholderEl = document.getElementById('result-placeholder');
     const questionEl = document.getElementById('question');
     const stepCurrentEl = document.getElementById('step-current');
     const segments = Array.from(document.querySelectorAll('.segment'));
@@ -491,7 +596,7 @@
         renderQuestion();
         focusOptions();
       } else {
-        showPlaceholder();
+        showForm();
       }
     }
 
@@ -509,11 +614,60 @@
       if (target) target.focus();
     }
 
-    function showPlaceholder() {
+    function showForm() {
       quizEl.hidden = true;
-      placeholderEl.hidden = false;
-      placeholderEl.focus();
+      formEl.hidden = false;
+      nameInput.focus();
     }
+
+    function clearFieldErrors() {
+      [nameInput, emailInput].forEach((inp) => {
+        inp.classList.remove('input-error');
+        inp.removeAttribute('aria-invalid');
+      });
+    }
+
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function validateForm() {
+      clearFieldErrors();
+      errorEl.textContent = '';
+
+      if (nameInput.value.trim() === '') {
+        errorEl.textContent = 'Nama belum diisi.';
+        nameInput.classList.add('input-error');
+        nameInput.setAttribute('aria-invalid', 'true');
+        nameInput.focus();
+        return false;
+      }
+
+      if (!EMAIL_RE.test(emailInput.value.trim())) {
+        errorEl.textContent = 'Format email belum benar, contoh: nama@contoh.com';
+        emailInput.classList.add('input-error');
+        emailInput.setAttribute('aria-invalid', 'true');
+        emailInput.focus();
+        return false;
+      }
+
+      return true;
+    }
+
+    infoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateForm()) return;
+      // Data hanya di memori halaman; tidak dikirim/disimpan.
+      formEl.hidden = true;
+      resultPlaceholderEl.hidden = false;
+      resultPlaceholderEl.focus();
+    });
+
+    [nameInput, emailInput].forEach((inp) => {
+      inp.addEventListener('input', () => {
+        inp.classList.remove('input-error');
+        inp.removeAttribute('aria-invalid');
+        errorEl.textContent = '';
+      });
+    });
 
     backBtn.addEventListener('click', goBack);
     nextBtn.addEventListener('click', goNext);
